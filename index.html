@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Smart Cooling Logistics System with Theft Detection — Real-time IoT Monitoring Dashboard"/>
+  <title>SMART TRANSPORT SECURITY | IoT Control Center</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Scanline Overlay -->
+  <div class="scanline-overlay"></div>
+
+  <!-- Particle background -->
+  <canvas id="particleCanvas"></canvas>
+
+
+
+  <!-- ───────────────────── HEADER ───────────────────── -->
+  <header class="site-header">
+    <div class="header-left">
+      <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+      <div class="header-titles">
+        <h1 class="site-title">SMART TRANSPORT SECURITY</h1>
+        <p class="site-subtitle">Smart Cooling Logistics System with Theft Detection</p>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="live-clock" id="liveClock">--:--:--</div>
+      <div class="live-date" id="liveDate">---</div>
+    </div>
+
+    <div class="header-right">
+      <div class="conn-badge" id="connBadge">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connText">Connecting…</span>
+      </div>
+      <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">
+        <i class="fas fa-volume-xmark" id="soundIcon"></i>
+        <span id="soundLabel">Enable Sound</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ───────────────────── THEFT ALERT BANNER ───────────────────── -->
+  <div class="theft-banner" id="theftBanner" style="display:none;">
+    <div class="theft-inner">
+      <i class="fas fa-triangle-exclamation theft-icon"></i>
+      <span class="theft-text">🚨 THEFT DETECTED</span>
+      <i class="fas fa-triangle-exclamation theft-icon"></i>
+    </div>
+    <div class="theft-sub">Intrusion Detected! SMS Alert Sent.</div>
+  </div>
+
+  <!-- ───────────────────── SOS BADGE ───────────────────── -->
+  <div class="sos-badge" id="sosBadge" style="display:none;">
+    <i class="fas fa-satellite-dish"></i> SOS ACTIVE
+  </div>
+
+  <!-- ───────────────────── MAIN GRID ───────────────────── -->
+  <main class="dashboard">
+
+    <!-- ROW 1: Sensor Telemetry -->
+    <section class="section-label">📊 LIVE SENSOR TELEMETRY</section>
+
+    <div class="cards-row">
+
+      <!-- Temperature -->
+      <div class="card card-temp" id="cardTemp">
+        <div class="card-header">
+          <span class="card-icon temp-icon"><i class="fas fa-temperature-half"></i></span>
+          <span class="card-title">TEMPERATURE</span>
+        </div>
+        <div class="card-value" id="tempVal">
+          <span class="val-num" id="tempNum">--</span>
+          <span class="val-unit">°C</span>
+        </div>
+        <div class="card-bar"><div class="card-bar-fill temp-bar" id="tempBar" style="width:0%"></div></div>
+        <div class="card-status" id="tempStatus">Loading…</div>
+        <div class="card-glow temp-glow"></div>
+      </div>
+
+      <!-- Humidity -->
+      <div class="card card-hum" id="cardHum">
+        <div class="card-header">
+          <span class="card-icon hum-icon"><i class="fas fa-droplet"></i></span>
+          <span class="card-title">HUMIDITY</span>
+        </div>
+        <div class="card-value" id="humVal">
+          <span class="val-num" id="humNum">--</span>
+          <span class="val-unit">%</span>
+        </div>
+        <div class="card-bar"><div class="card-bar-fill hum-bar" id="humBar" style="width:0%"></div></div>
+        <div class="card-status" id="humStatus">Loading…</div>
+        <div class="card-glow hum-glow"></div>
+      </div>
+
+      <!-- Motion -->
+      <div class="card card-motion" id="cardMotion">
+        <div class="card-header">
+          <span class="card-icon motion-icon"><i class="fas fa-person-running"></i></span>
+          <span class="card-title">MOTION SENSOR</span>
+        </div>
+        <div class="motion-state" id="motionState">
+          <div class="motion-ring" id="motionRing"></div>
+          <span id="motionLabel">--</span>
+        </div>
+        <div class="card-status" id="motionStatus">Loading…</div>
+        <div class="card-glow motion-glow"></div>
+      </div>
+
+      <!-- Fan -->
+      <div class="card card-fan" id="cardFan">
+        <div class="card-header">
+          <span class="card-icon fan-icon"><i class="fas fa-fan" id="fanIconEl"></i></span>
+          <span class="card-title">FAN CONTROL</span>
+        </div>
+        <div class="fan-state" id="fanState">
+          <span id="fanLabel">--</span>
+        </div>
+        <div class="card-status" id="fanStatus">Loading…</div>
+        <div class="card-glow fan-glow"></div>
+      </div>
+
+    </div><!-- /cards-row -->
+
+    <!-- ROW 2: Alert System + System Status -->
+    <section class="section-label">🚨 ALERT SYSTEM &amp; CONTROL STATUS</section>
+
+    <div class="cards-row cards-row-2">
+
+      <!-- Alert Status -->
+      <div class="card card-alert" id="cardAlert">
+        <div class="card-header">
+          <span class="card-icon alert-icon"><i class="fas fa-bell"></i></span>
+          <span class="card-title">ALERT STATUS</span>
+        </div>
+        <div class="alert-state" id="alertState">
+          <div class="alert-ring" id="alertRing"></div>
+          <span id="alertLabel">Loading…</span>
+        </div>
+        <div class="alert-location" id="alertLocation">
+          <i class="fas fa-map-pin"></i> <span id="alertLocText">--</span>
+        </div>
+        <div class="card-glow alert-glow"></div>
+      </div>
+
+      <!-- SMS Display -->
+      <div class="card card-sms" id="cardSms">
+        <div class="card-header">
+          <span class="card-icon sms-icon"><i class="fas fa-message"></i></span>
+          <span class="card-title">LAST SMS ALERT</span>
+        </div>
+        <div class="sms-msg" id="smsMsg">No messages.</div>
+        <div class="card-glow sms-glow"></div>
+      </div>
+
+      <!-- System Mode -->
+      <div class="card card-mode" id="cardMode">
+        <div class="card-header">
+          <span class="card-icon mode-icon"><i class="fas fa-sliders"></i></span>
+          <span class="card-title">SYSTEM MODE</span>
+        </div>
+        <div class="mode-state" id="modeState">
+          <span id="modeLabel">--</span>
+        </div>
+        <div class="sos-status" id="sosStatus">
+          <i class="fas fa-satellite-dish"></i> SOS: <span id="sosText">--</span>
+        </div>
+        <div class="card-glow mode-glow"></div>
+      </div>
+
+    </div>
+
+    <!-- ROW 3: GPS Map -->
+    <section class="section-label">📍 LIVE GPS LOCATION</section>
+
+    <div class="map-section">
+      <div class="map-wrapper">
+        <div class="map-header">
+          <i class="fas fa-location-crosshairs"></i>
+          <span id="mapLocText">Fetching coordinates…</span>
+        </div>
+        <div class="map-frame-wrapper">
+          <div class="map-loading" id="mapLoading">
+            <div class="no-fix-ring"></div>
+            <span class="no-fix-label"><i class="fas fa-satellite-dish"></i>&nbsp; ACQUIRING GPS SIGNAL</span>
+            <span class="no-fix-sub">Awaiting valid coordinates from hardware…</span>
+          </div>
+          <iframe
+            id="mapFrame"
+            title="Live GPS Location"
+            class="map-frame"
+            style="display:none;"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ───────────────────── FOOTER ───────────────────── -->
+  <footer class="site-footer">
+    <span><i class="fas fa-microchip"></i> Smart Cooling Logistics System</span>
+    <span id="lastUpdateTime">Last update: --</span>
+    <span><i class="fas fa-database"></i> Firebase Realtime DB</span>
+  </footer>
+
+  <!-- Firebase SDK v9 (modular via CDN compat shim) -->
+  <script type="module" src="app.js"></script>
+  <script src="particles.js"></script>
+</body>
+</html>
